@@ -1,52 +1,81 @@
-import Lead from '../models/Lead.js';
+import Lead from '../models/lead.js';
 
-// Create
 export const createLead = async (req, res) => {
   try {
     const { name, email, phone } = req.body;
+
     if (!name || !email || !phone) {
       return res.status(400).json({ message: 'All fields are required' });
     }
-
-    const exists = await Lead.findOne({ email });
-    if (exists) return res.status(400).json({ message: 'Lead with this email already exists' });
+    const existingLead = await Lead.findOne({ $or: [{ email }, { phone }] });
+    if (existingLead) {
+      return res
+        .status(400)
+        .json({ message: 'Lead with this email or phone already exists' });
+    }
 
     const lead = new Lead({ name, email, phone });
     await lead.save();
-    res.status(201).json(lead);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+
+    res.status(201).json({ message: "Lead created", lead });
+  }
+  catch (error) {
+    console.error("Error creating lead:", error);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
-// Read all
 export const getLeads = async (req, res) => {
   try {
     const leads = await Lead.find().sort({ createdAt: -1 });
     res.json(leads);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
   }
-};
+  catch (error) {
+    console.error("Error fetching leads:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+} 
 
-// Update
 export const updateLead = async (req, res) => {
   try {
-    const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!lead) return res.status(404).json({ message: 'Lead not found' });
-    res.json(lead);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+    const { name, email, phone } = req.body;
+
+    const duplicate = await Lead.findOne({
+      $or: [{ email }, { phone }],
+      _id: { $ne: req.params.id },
+    });
+    if (duplicate) {
+      return res
+        .status(400)
+        .json({ message: "Email or phone already in use by another lead" });
+    }
+
+    const lead = await Lead.findByIdAndUpdate(
+      req.params.id,
+      { name, email, phone },
+      { new: true }
+    );
+    if (!lead) {
+      return res.status(404).json({ message: "Lead not found" });
+    }
+    res.json({ message: "Lead updated successfully", lead });
+  }
+  catch (error) {
+    console.error("Error updating lead:", error);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
-// Delete
 export const deleteLead = async (req, res) => {
   try {
-    const lead = await Lead.findByIdAndDelete(req.params.id);
-    if (!lead) return res.status(404).json({ message: 'Lead not found' });
-    res.json({ message: 'Lead deleted' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+    const lead = await Lead.findByIdAndDelete(req.params.id); 
+    if (!lead) {
+      return res.status(404).json({ message: "Lead not found" });
+    }
+    res.json({ message: "Lead deleted successfully" });
+  }       
+  catch (error) {
+    console.error("Error deleting lead:", error);
+    res.status(500).json({ message: "Server error" });
+  }         
 };

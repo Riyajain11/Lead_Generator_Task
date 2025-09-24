@@ -1,5 +1,5 @@
 import express from 'express';
-import { createLead, getLeads, updateLead, deleteLead } from '../controllers/leadcontroller.js';
+import { createLead, getLeads, updateLead, deleteLead } from '../controllers/leadController.js';
 
 const router = express.Router();
 

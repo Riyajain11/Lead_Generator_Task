@@ -1,21 +1,28 @@
 import mongoose from 'mongoose';
 
-const leadSchema = new mongoose.Schema({
-  name: { type: String, required: [true, 'Name is required'], trim: true },
-  email: {
-    type: String,
-    required: [true, 'Email is required'],
-    unique: true,
-    trim: true,
-    match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email']
+const leadSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+    },
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      trim: true,
+      lowercase: true,
+       match: [/^\S+@\S+\.\S+$/, 'Please fill a valid email address'],
+    },
+    phone: {
+      type: String,
+      required: [true, "Phone number is required"],
+      unique: true,
+      trim: true,
+      match: [/^\+?[1-9]\d{1,14}$/, 'Please fill a valid phone number'],
+    },
   },
-  phone: {
-    type: String,
-    required: [true, 'Phone number is required'],
-    trim: true,
-    match: [/^\d{10}$/, 'Phone must be 10 digits']
-  },
-  createdAt: { type: Date, default: Date.now }
-});
-
-export default mongoose.model('Lead', leadSchema);
+  { timestamps: true }
+);
+   
+export default mongoose.model("Lead", leadSchema);
